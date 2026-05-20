@@ -2,6 +2,25 @@
 
 Fast Spring Boot 3 + Java 21 hackathon backend focused on production observability.
 
+## Demo video
+
+Full end-to-end walkthrough (app UI, Grafana dashboards, anomaly injection, load testing) with AI narration.
+
+**Watch in browser (GitHub):**  
+[https://github.com/santhoshkumar-javadeveloper/sentinel-commerce-observability/blob/main/hackathon-demo.mp4](https://github.com/santhoshkumar-javadeveloper/sentinel-commerce-observability/blob/main/hackathon-demo.mp4)
+
+**Direct download / stream:**  
+[https://github.com/santhoshkumar-javadeveloper/sentinel-commerce-observability/raw/main/hackathon-demo.mp4](https://github.com/santhoshkumar-javadeveloper/sentinel-commerce-observability/raw/main/hackathon-demo.mp4)
+
+**Play here** (when `hackathon-demo.mp4` is in the repo root):
+
+<video src="hackathon-demo.mp4" controls width="100%" style="max-width:960px;border-radius:8px">
+  <a href="hackathon-demo.mp4">Download hackathon-demo.mp4</a>
+</video>
+
+> If the player does not load on GitHub, open the **Watch in browser** link above.  
+> Regenerate locally: `./scripts/generate-full-ai-video.sh`
+
 ## What Is Included
 
 - JWT register/login
@@ -65,37 +84,14 @@ After `docker compose up`, open Grafana (http://localhost:3000, `admin` / `admin
 2. **Database Performance** — HikariCP pool usage, acquire time, anomaly vs CRUD latency
 3. **Application Logs** — errors, login failures, validation failures, severity counts, trace ID filter
 
-## Hackathon Video — Full AI narrated demo (automated)
-
-Generates **`hackathon-demo.mp4`** with **real UI screenshots** (app + Grafana) and **AI voice** narration (macOS `say`):
+## Regenerate demo video
 
 ```bash
 chmod +x scripts/generate-full-ai-video.sh
 ./scripts/generate-full-ai-video.sh
 ```
 
-Uses **Microsoft neural TTS** (`en-US-AriaNeural`) for a natural human-like voice.  
-Voice-only rebuild (keeps same screenshots): `SKIP_CAPTURE=1 ./scripts/generate-full-ai-video.sh`  
-Male voice: `VOICE=en-US-GuyNeural SKIP_CAPTURE=1 ./scripts/generate-full-ai-video.sh`
-
-### Manual screen recording (optional, higher score)
-
-```bash
-./scripts/record-live-demo.sh
-```
-
-Guides: [`scripts/LIVE-FRONTEND-DEMO.md`](scripts/LIVE-FRONTEND-DEMO.md) · [`scripts/NARRATION-SCRIPT.md`](scripts/NARRATION-SCRIPT.md) · **Live Demo** tab in the app
-
-### Recording checklist
-
-1. **Application** — register/login, create/edit/delete one product, customer, and order; show pagination and filters
-2. **Grafana Health** — explain each panel; note baseline request rate and P95
-3. **Run k6** — `k6 run k6/load-test.js`; show throughput and latency change on dashboards
-4. **Inject anomalies** — UI Anomaly tab + `curl` slow-query; compare before/after metrics
-5. **Database dashboard** — show pool/acquire spikes during slow-query
-6. **Logs dashboard** — show error, login failure (wrong password), validation failure (bad form); copy a trace ID
-7. **Tempo** — Explore → paste trace ID → show end-to-end spans and slowest span
-8. **Conclusion** — state which layer was the bottleneck and what data proves it
+Uses neural TTS (`en-US-AriaNeural`). Faster rebuild: `SKIP_CAPTURE=1 ./scripts/generate-full-ai-video.sh`
 
 ## Run k6
 
