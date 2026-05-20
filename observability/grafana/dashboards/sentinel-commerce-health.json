@@ -1,0 +1,113 @@
+{
+  "title": "Application Health",
+  "uid": "sentinel-health",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "tags": ["ops-pulse", "health"],
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Requests per minute",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "reqpm"}},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"sentinel-commerce-observability\"}[1m])) * 60",
+          "legendFormat": "total"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Error rate %",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0}},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "100 * sum(rate(http_server_requests_seconds_count{application=\"sentinel-commerce-observability\",status=~\"5..\"}[1m])) / clamp_min(sum(rate(http_server_requests_seconds_count{application=\"sentinel-commerce-observability\"}[1m])), 0.001)",
+          "legendFormat": "5xx %"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "P95 latency by endpoint",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"sentinel-commerce-observability\"}[5m])) by (le, uri))",
+          "legendFormat": "{{uri}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Slowest endpoints (P95 top 5)",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "topk(5, histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"sentinel-commerce-observability\"}[5m])) by (le, uri)))",
+          "legendFormat": "{{uri}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Active requests",
+      "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "sentinel_active_requests{application=\"sentinel-commerce-observability\"}",
+          "legendFormat": "in-flight"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Login rate (success / failure)",
+      "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "sum(rate(sentinel_auth_login_total{application=\"sentinel-commerce-observability\"}[1m])) by (result)",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Business throughput (orders & products created)",
+      "gridPos": {"x": 0, "y": 24, "w": 24, "h": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "rate(sentinel_orders_created_total{application=\"sentinel-commerce-observability\"}[1m])",
+          "legendFormat": "orders/s"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "rate(sentinel_products_created_total{application=\"sentinel-commerce-observability\"}[1m])",
+          "legendFormat": "products/s"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Trace exploration",
+      "gridPos": {"x": 0, "y": 32, "w": 24, "h": 4},
+      "options": {
+        "mode": "markdown",
+        "content": "Open **Explore → Tempo** and search `{ resource.service.name = \"sentinel-commerce-observability\" }`. Inspect spans such as `order.database.create`, `product.database.create`, and `anomaly.business.inject-delay`. Use **traces to logs** to jump into Loki by trace ID."
+      }
+    }
+  ]
+}

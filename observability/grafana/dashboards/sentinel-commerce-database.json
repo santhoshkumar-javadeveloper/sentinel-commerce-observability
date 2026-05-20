@@ -1,0 +1,93 @@
+{
+  "title": "Database Performance",
+  "uid": "sentinel-database",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "tags": ["ops-pulse", "database"],
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "HikariCP active connections",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "hikaricp_connections_active{application=\"sentinel-commerce-observability\"}",
+          "legendFormat": "active {{pool}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "hikaricp_connections_idle{application=\"sentinel-commerce-observability\"}",
+          "legendFormat": "idle {{pool}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Pending connections",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "hikaricp_connections_pending{application=\"sentinel-commerce-observability\"}",
+          "legendFormat": "pending {{pool}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Pool usage %",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100}},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "100 * hikaricp_connections_active{application=\"sentinel-commerce-observability\"} / clamp_min(hikaricp_connections_max{application=\"sentinel-commerce-observability\"}, 1)",
+          "legendFormat": "{{pool}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Connection acquire time (rate)",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "rate(hikaricp_connections_acquire_seconds_sum{application=\"sentinel-commerce-observability\"}[1m]) / clamp_min(rate(hikaricp_connections_acquire_seconds_count{application=\"sentinel-commerce-observability\"}[1m]), 0.001)",
+          "legendFormat": "avg acquire {{pool}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "HTTP latency: anomaly vs CRUD (is DB the bottleneck?)",
+      "gridPos": {"x": 0, "y": 16, "w": 24, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"sentinel-commerce-observability\",uri=~\"/api/anomaly.*\"}[5m])) by (le, uri))",
+          "legendFormat": "anomaly {{uri}}"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "Prometheus"},
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{application=\"sentinel-commerce-observability\",uri=~\"/api/(products|orders|customers).*\"}[5m])) by (le, uri))",
+          "legendFormat": "crud {{uri}}"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "title": "Demo tip",
+      "gridPos": {"x": 0, "y": 24, "w": 24, "h": 3},
+      "options": {
+        "mode": "markdown",
+        "content": "Trigger `GET /api/anomaly/slow-query` during load. Watch **connection acquire time** and **anomaly P95** rise while comparing CRUD endpoints. In Tempo, the `anomaly.database.slow-scan` span should dominate trace duration."
+      }
+    }
+  ]
+}

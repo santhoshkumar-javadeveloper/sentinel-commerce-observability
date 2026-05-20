@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpsPulse Commerce Observatory</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">OP</span>
+      <div>
+        <h1>OpsPulse Commerce Observatory</h1>
+        <p>Production observability console</p>
+      </div>
+    </div>
+    <nav id="mainNav" class="hidden" aria-label="Monitoring links">
+      <a href="/swagger-ui/index.html" target="_blank">Swagger</a>
+      <a href="http://127.0.0.1:3000" target="_blank">Grafana</a>
+      <a href="http://127.0.0.1:9090" target="_blank">Prometheus</a>
+      <button id="logoutBtn" class="ghost light">Logout</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="alertBanner" class="alert-banner info global-alert" hidden role="status">Ready.</div>
+
+    <section id="authView" class="auth-view">
+      <div class="auth-shell">
+        <section class="auth-card" aria-labelledby="authTitle">
+          <div class="auth-heading">
+            <span class="eyebrow">Secure admin access</span>
+            <h2 id="authTitle">Sign in to monitor commerce operations</h2>
+            <p>Register once, then use the same account to manage records and generate observability signals.</p>
+          </div>
+
+          <label>Email
+            <input id="email" type="email" value="demo@example.com" autocomplete="username">
+          </label>
+          <label>Password
+            <input id="password" type="password" value="secret123" autocomplete="current-password">
+          </label>
+
+          <div class="actions auth-actions">
+            <button id="loginBtn">Login</button>
+            <button id="registerBtn" class="secondary">Register</button>
+          </div>
+
+          <div class="auth-footer">
+            <span id="authState" class="status warn">Not authenticated</span>
+            <span class="auth-note">JWT protected APIs</span>
+          </div>
+          <pre id="messageBox" class="debug-log">Ready.</pre>
+        </section>
+
+        <aside class="signal-panel" aria-label="Observability summary">
+          <div>
+            <span class="eyebrow">Demo focus</span>
+            <h3>Metrics, logs, traces, and latency injection are wired into this backend.</h3>
+          </div>
+          <div class="signal-list">
+            <div><strong>Prometheus</strong><span>Request rate, p95 latency, errors</span></div>
+            <div><strong>Loki</strong><span>JSON logs with trace and span IDs</span></div>
+            <div><strong>Tempo</strong><span>Controller to database trace flow</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="dashboardView" class="dashboard hidden">
+      <section class="summary-grid" aria-label="Dashboard summary">
+        <article class="summary-card">
+          <span>Products</span>
+          <strong id="productCount">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Customers</span>
+          <strong id="customerCount">0</strong>
+        </article>
+        <article class="summary-card">
+          <span>Orders</span>
+          <strong id="orderCount">0</strong>
+        </article>
+        <article class="summary-card accent-card">
+          <span>Last event</span>
+          <strong id="lastEvent">Ready</strong>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <div class="tabs" role="tablist" aria-label="Resource tabs">
+          <button class="tab active" data-tab="products">Products</button>
+          <button class="tab" data-tab="customers">Customers</button>
+          <button class="tab" data-tab="orders">Orders</button>
+          <button class="tab danger-tab" data-tab="anomaly">Anomaly</button>
+          <button class="tab demo-tab" data-tab="liveDemo">Live Demo</button>
+        </div>
+
+        <section id="products" class="tab-panel active">
+          <div class="panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Inventory</span>
+                <h2>Products</h2>
+              </div>
+              <input id="productFilter" placeholder="Filter by name">
+            </div>
+            <form id="productForm" class="grid-form">
+              <input id="productId" type="hidden">
+              <label>Name<input id="productName" required placeholder="Lens Cleaner"></label>
+              <label>Price<input id="productPrice" required type="number" min="0.01" step="0.01" placeholder="19.99"></label>
+              <label>Quantity<input id="productQuantity" required type="number" min="0" step="1" placeholder="25"></label>
+              <button type="submit">Save Product</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Qty</th><th></th></tr></thead>
+                <tbody id="productRows"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar">
+              <button id="productPrev" type="button" class="secondary">Previous</button>
+              <span id="productsPageLabel" class="page-label">Page 1 of 1</span>
+              <button id="productNext" type="button" class="secondary">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="customers" class="tab-panel">
+          <div class="panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Accounts</span>
+                <h2>Customers</h2>
+              </div>
+              <input id="customerFilter" placeholder="Filter by name or email">
+            </div>
+            <form id="customerForm" class="grid-form">
+              <input id="customerId" type="hidden">
+              <label>Name<input id="customerName" required placeholder="Demo Customer"></label>
+              <label>Email<input id="customerEmail" required type="email" placeholder="customer@example.com"></label>
+              <button type="submit">Save Customer</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th></th></tr></thead>
+                <tbody id="customerRows"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar">
+              <button id="customerPrev" type="button" class="secondary">Previous</button>
+              <span id="customersPageLabel" class="page-label">Page 1 of 1</span>
+              <button id="customerNext" type="button" class="secondary">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="orders" class="tab-panel">
+          <div class="panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Revenue flow</span>
+                <h2>Orders</h2>
+              </div>
+              <input id="orderFilter" placeholder="Filter by status or customer">
+            </div>
+            <form id="orderForm" class="grid-form">
+              <input id="orderId" type="hidden">
+              <label>Customer<input id="orderCustomer" required placeholder="Demo Customer"></label>
+              <label>Total<input id="orderTotal" required type="number" min="0.01" step="0.01" placeholder="199.99"></label>
+              <label>Status
+                <select id="orderStatus">
+                  <option>PAID</option>
+                  <option>PENDING</option>
+                  <option>CANCELLED</option>
+                </select>
+              </label>
+              <button type="submit">Save Order</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                <tbody id="orderRows"></tbody>
+              </table>
+            </div>
+            <div class="pagination-bar">
+              <button id="orderPrev" type="button" class="secondary">Previous</button>
+              <span id="ordersPageLabel" class="page-label">Page 1 of 1</span>
+              <button id="orderNext" type="button" class="secondary">Next</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="anomaly" class="tab-panel">
+          <div class="panel anomaly-panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Observability demo</span>
+                <h2>Anomaly Injection</h2>
+              </div>
+            </div>
+            <div class="grid-form anomaly-form">
+              <label>Delay ms<input id="delayMs" type="number" value="750" min="0"></label>
+              <label>Error %<input id="errorPercent" type="number" value="30" min="0" max="100"></label>
+              <button id="anomalyBtn" type="button">Trigger Latency / Errors</button>
+            </div>
+            <div class="grid-form anomaly-form">
+              <label>Slow query loops<input id="slowQueryIterations" type="number" value="50" min="1" max="200"></label>
+              <button id="slowQueryBtn" type="button" class="secondary">Trigger Slow DB Query</button>
+            </div>
+            <p class="hint">Latency/errors spike HTTP metrics. Slow query stresses HikariCP and the Database Performance dashboard.</p>
+          </div>
+        </section>
+
+        <section id="liveDemo" class="tab-panel">
+          <div class="panel demo-guide-panel">
+            <div class="section-title">
+              <div>
+                <span class="eyebrow">Record your hackathon video here</span>
+                <h2>Live frontend demo script</h2>
+              </div>
+            </div>
+            <p class="hint">Start QuickTime/OBS, then follow each step in order. Say the narration aloud while clicking the real UI.</p>
+            <ol class="demo-steps">
+              <li>
+                <strong>Login screen</strong> — Point at email/password fields, Login and Register buttons, auth status pill, and observability sidebar (Prometheus, Loki, Tempo).
+                <em>Say: "JWT authentication protects all CRUD APIs; register once, then login."</em>
+              </li>
+              <li>
+                <strong>Alert banner</strong> — After login, watch the green banner at the top for success messages.
+                <em>Say: "We added styled success and error alerts instead of only console output."</em>
+              </li>
+              <li>
+                <strong>Summary cards</strong> — Products, Customers, Orders counts and Last event.
+                <em>Say: "Dashboard summary reflects live totals from paginated APIs."</em>
+              </li>
+              <li>
+                <strong>Products tab</strong> — Create a product in the form (table + inputs). Show filter box, Edit row, Delete → confirmation modal.
+                <em>Say: "Tables, forms, filters, edit-in-place, and a delete confirmation modal."</em>
+              </li>
+              <li>
+                <strong>Pagination</strong> — Click Next/Previous; read "Page X of Y".
+                <em>Say: "Server-side pagination is wired to Spring Pageable."</em>
+                <button type="button" id="seedDemoBtn" class="secondary">Seed 12 demo products (for pagination)</button>
+              </li>
+              <li>
+                <strong>Validation</strong> — Submit product with empty name; show red error banner with field messages.
+                <em>Say: "Bean validation errors surface in the UI from the global exception handler."</em>
+              </li>
+              <li>
+                <strong>Customers tab</strong> — Create customer; filter by email.
+              </li>
+              <li>
+                <strong>Orders tab</strong> — Create order; show status <strong>dropdown</strong> (PAID / PENDING / CANCELLED) and status pills in the table.
+              </li>
+              <li>
+                <strong>Anomaly tab</strong> — Trigger latency/errors, then slow DB query. Watch alert banner.
+                <em>Say: "We inject latency, random 500s, and slow queries to prove observability under failure."</em>
+              </li>
+              <li>
+                <strong>Top nav</strong> — Open Grafana (new tab) → OpsPulse folder → Application Health: explain each panel.
+              </li>
+              <li>
+                <strong>Database dashboard</strong> — Trigger slow query again; show HikariCP panels move.
+              </li>
+              <li>
+                <strong>Logs dashboard</strong> — Wrong password login in app; show Login failures panel; paste trace ID filter.
+              </li>
+              <li>
+                <strong>Tempo Explore</strong> — Open trace from ID; show spans (HTTP → service → database).
+              </li>
+              <li>
+                <strong>k6</strong> — Terminal: <code>k6 run k6/load-test.js</code> while Grafana Health dashboard is visible.
+              </li>
+            </ol>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="deleteModal" class="modal">
+    <form method="dialog" class="modal-card">
+      <h3>Confirm delete</h3>
+      <p id="deleteModalText">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="deleteCancelBtn" type="button" class="secondary">Cancel</button>
+        <button id="deleteConfirmBtn" type="button" class="danger">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

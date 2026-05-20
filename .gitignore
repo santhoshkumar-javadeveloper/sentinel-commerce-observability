@@ -1,0 +1,21 @@
+# Build
+target/
+*.jar
+!**/src/main/**
+*.class
+
+# Node / Playwright (video generator)
+scripts/video/node_modules/
+package-lock.json
+
+# Video build cache (keep hackathon-demo.mp4 at root)
+target/ai-video-build/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+*.swp
+
+# Logs
+*.log

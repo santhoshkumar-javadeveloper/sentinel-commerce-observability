@@ -1,0 +1,104 @@
+[
+  {
+    "id": "01-intro",
+    "title": "OpsPulse Commerce Observatory",
+    "subtitle": "End-to-end observability hackathon demo",
+    "narration": "Welcome to OpsPulse Commerce Observatory. This project is a full stack commerce API with production grade observability. Everything runs in Docker Compose: Spring Boot, PostgreSQL, Prometheus, Grafana, Loki, Promtail, and Tempo."
+  },
+  {
+    "id": "02-login",
+    "title": "Authentication UI",
+    "subtitle": "JWT register and login",
+    "narration": "The frontend provides email and password fields with Login and Register buttons. JWT tokens protect all CRUD APIs. The sidebar summarizes our metrics, logs, and tracing stack."
+  },
+  {
+    "id": "03-dashboard",
+    "title": "Operations dashboard",
+    "subtitle": "Summary cards and monitoring links",
+    "narration": "After login, summary cards show live counts for products, customers, and orders. The header links open Swagger, Grafana, and Prometheus. A global alert banner reports success and errors for every action."
+  },
+  {
+    "id": "04-product-create",
+    "title": "Products CRUD",
+    "subtitle": "Forms and data tables",
+    "narration": "The Products tab uses a grid form and data table. I create inventory with name, price, and quantity. This satisfies the hackathon requirement for tables and forms."
+  },
+  {
+    "id": "05-filter-edit",
+    "title": "Filter and edit",
+    "subtitle": "Server-side search",
+    "narration": "The filter box queries the API by product name. Edit fills the form from the selected row without a separate page."
+  },
+  {
+    "id": "06-delete-modal",
+    "title": "Delete confirmation modal",
+    "subtitle": "Required UI component",
+    "narration": "Delete opens a confirmation modal. The user must confirm before the record is removed. This prevents accidental deletions."
+  },
+  {
+    "id": "07-pagination",
+    "title": "Pagination",
+    "subtitle": "Spring Pageable integration",
+    "narration": "Pagination uses Previous and Next buttons with a Page X of Y label. Data is loaded from Spring Pageable on the server, not only in the browser."
+  },
+  {
+    "id": "08-validation",
+    "title": "Validation errors",
+    "subtitle": "Bean validation in the UI",
+    "narration": "Submitting invalid data shows a red error banner with field level messages from the global exception handler."
+  },
+  {
+    "id": "09-customers",
+    "title": "Customers",
+    "subtitle": "Second CRUD entity",
+    "narration": "Customers follow the same pattern: create, filter by email, edit, and delete with the same UX components."
+  },
+  {
+    "id": "10-orders",
+    "title": "Orders and status dropdown",
+    "subtitle": "Dropdowns and status pills",
+    "narration": "Orders include a status dropdown for Paid, Pending, or Cancelled. The table shows colored status pills for quick reading."
+  },
+  {
+    "id": "11-anomaly",
+    "title": "Anomaly injection",
+    "subtitle": "Latency, errors, and slow queries",
+    "narration": "The Anomaly tab injects latency and random five hundred errors, plus a slow database query endpoint. We intentionally break the system to prove observability."
+  },
+  {
+    "id": "12-grafana-health",
+    "title": "Application Health dashboard",
+    "subtitle": "Prometheus metrics in Grafana",
+    "narration": "In Grafana, Application Health shows requests per minute, error percentage, P95 latency, the five slowest endpoints, active requests, login success versus failure, and business counters."
+  },
+  {
+    "id": "13-grafana-database",
+    "title": "Database Performance dashboard",
+    "subtitle": "HikariCP connection pool",
+    "narration": "The Database Performance dashboard tracks HikariCP active and idle connections, pending requests, pool usage percent, and connection acquire time. During slow query anomalies, these metrics prove a database bottleneck."
+  },
+  {
+    "id": "14-grafana-logs",
+    "title": "Application Logs dashboard",
+    "subtitle": "Loki log analysis",
+    "narration": "Application Logs in Loki show error logs, login failures, validation failures, counts by severity, and filtering by trace ID for correlation."
+  },
+  {
+    "id": "15-traces",
+    "title": "Distributed tracing with Tempo",
+    "subtitle": "Custom spans end to end",
+    "narration": "Tempo stores traces exported via OpenTelemetry. Custom spans cover authentication, product and order database access, and anomaly injection. The slowest span during slow query is anomaly database slow scan."
+  },
+  {
+    "id": "16-load-test",
+    "title": "k6 load testing",
+    "subtitle": "5200 plus requests, 25 virtual users",
+    "narration": "The k6 script generates over five thousand requests with twenty five virtual users, including anomaly endpoints. Dashboards show latency and error rate changes under load."
+  },
+  {
+    "id": "17-conclusion",
+    "title": "Production engineering conclusion",
+    "subtitle": "Metrics, logs, and traces",
+    "narration": "If this system slows down at two A M, we can prove exactly where and why using metrics, logs, and traces. That is real production engineering. Thank you for watching OpsPulse Commerce Observatory."
+  }
+]
